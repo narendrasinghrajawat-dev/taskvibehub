@@ -8,7 +8,7 @@
 PRODUCT_NAME = taskvibehub
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.narendra.taskvibehub.taskvibehub
+PRODUCT_BUNDLE_IDENTIFIER = com.narendra.taskvibehub
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.narendra.taskvibehub. All rights reserved.

@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "513769189317",
+    "project_id": "taskvibehub",
+    "storage_bucket": "taskvibehub.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:513769189317:android:d904293f32244ec1e865ac",
+        "android_client_info": {
+          "package_name": "com.narendra.taskvibehub"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "513769189317-d8h20qngp9nsdkoj876hch45mt427ehb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.narendra.taskvibehub",
+            "certificate_hash": "3f89d18758ed241bdeade17ae8afdb3a24b57ce6"
+          }
+        },
+        {
+          "client_id": "513769189317-pbslb8hk1u9eau9v7c60q5v1n6bnn7go.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDB3xDcoNpEn9unKTXm0BnrzIoDOxbqhHM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "513769189317-pbslb8hk1u9eau9v7c60q5v1n6bnn7go.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "513769189317-a1keh9v17rrid6d2oejqc8pkqdcrj43o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.narendra.taskvibehub"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
