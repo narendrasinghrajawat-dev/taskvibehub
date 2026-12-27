@@ -46,6 +46,8 @@ dependencies:
   firebase_messaging: ^17.2.0
   firebase_analytics: ^13.2.0
   firebase_crashlytics: ^6.2.0
+  flutter_secure_storage: ^11.2.0
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:
