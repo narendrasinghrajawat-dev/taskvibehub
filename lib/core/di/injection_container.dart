@@ -63,14 +63,5 @@ Future<void> initDependencies() async {
     ),
   );
 
-  sl.registerLazySingleton<FcmService>(
-        () => FcmService(
-      FirebaseMessaging.instance,
-      sl<SecureStorageService>(),
-      sl<LocalNotificationService>(),
-      telemetry: sl<TelemetryService>(),
-    ),
-  );
-
 
 }
