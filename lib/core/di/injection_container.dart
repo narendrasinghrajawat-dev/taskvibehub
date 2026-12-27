@@ -46,6 +46,7 @@ Future<void> initDependencies() async {
       sl<AuthService>(),
       secureStorage: sl<SecureStorageService>(),
       telemetry: sl<TelemetryService>(),
+      fcmService: sl<FcmService>(),
     ),
   );
 
@@ -71,13 +72,5 @@ Future<void> initDependencies() async {
     ),
   );
 
-  sl.registerFactory<AuthCubit>(
-        () => AuthCubit(
-      sl<AuthService>(),
-      secureStorage: sl<SecureStorageService>(),
-      telemetry: sl<TelemetryService>(),
-      fcmService: sl<FcmService>(),
-    ),
-  );
 
 }
