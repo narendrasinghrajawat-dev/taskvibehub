@@ -1,12 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:task_vibe_hub/core/di/injection_container.dart';
 import 'package:task_vibe_hub/features/auth/data/auth_service.dart';
 import 'package:task_vibe_hub/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:task_vibe_hub/features/auth/presentation/screens/login_screen.dart';
 import 'package:task_vibe_hub/features/auth/presentation/screens/verify_email_screen.dart';
+import 'package:task_vibe_hub/features/notifications/data/fcm_service.dart';
 import 'package:task_vibe_hub/features/tasks/presentation/cubit/task_cubit.dart';
 import 'package:task_vibe_hub/features/tasks/presentation/screens/task_board_screen.dart';
 import 'package:task_vibe_hub/firebase_options.dart';
@@ -14,7 +17,9 @@ import 'package:task_vibe_hub/firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await initDependencies();
+  await FcmService().initAndGetToken();
   runApp(const TaskVibeHubApp());
 }
 
@@ -26,6 +31,14 @@ class TaskVibeHubApp extends StatelessWidget {
     return MaterialApp(
       title: 'TaskVibeHub',
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
@@ -40,6 +53,8 @@ class _AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('hllllllllllllllll');
+
     final authService = sl<AuthService>();
 
     return StreamBuilder<User?>(
@@ -59,7 +74,8 @@ class _AuthGate extends StatelessWidget {
           );
         }
 
-        final isPasswordUser = user.providerData.any((p) => p.providerId == 'password');
+        final isPasswordUser =
+        user.providerData.any((p) => p.providerId == 'password');
         if (isPasswordUser && !user.emailVerified) {
           return BlocProvider<AuthCubit>(
             create: (_) => sl<AuthCubit>(),
