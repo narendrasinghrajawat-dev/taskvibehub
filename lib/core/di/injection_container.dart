@@ -61,4 +61,23 @@ Future<void> initDependencies() async {
       telemetry: sl<TelemetryService>(),
     ),
   );
+
+  sl.registerLazySingleton<FcmService>(
+        () => FcmService(
+      FirebaseMessaging.instance,
+      sl<SecureStorageService>(),
+      sl<LocalNotificationService>(),
+      telemetry: sl<TelemetryService>(),
+    ),
+  );
+
+  sl.registerFactory<AuthCubit>(
+        () => AuthCubit(
+      sl<AuthService>(),
+      secureStorage: sl<SecureStorageService>(),
+      telemetry: sl<TelemetryService>(),
+      fcmService: sl<FcmService>(),
+    ),
+  );
+
 }

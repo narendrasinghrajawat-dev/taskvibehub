@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_vibe_hub/core/storage/secure_storage_service.dart';
 import 'package:task_vibe_hub/core/telemetry/telemetry_service.dart';
 import 'package:task_vibe_hub/features/auth/data/auth_service.dart';
+import 'package:task_vibe_hub/features/notifications/data/fcm_service.dart';
 
 class AuthState extends Equatable {
   final bool isLoading;
@@ -20,13 +21,16 @@ class AuthCubit extends Cubit<AuthState> {
   final AuthService _authService;
   final SecureStorageService? _secureStorage;
   final TelemetryService? _telemetry;
+  final FcmService? _fcmService;
 
   AuthCubit(
       this._authService, {
         SecureStorageService? secureStorage,
         TelemetryService? telemetry,
+        FcmService? fcmService,
       })  : _secureStorage = secureStorage,
         _telemetry = telemetry,
+        _fcmService = fcmService,
         super(const AuthState());
 
   Future<void> signInEmail(String email, String password) async {
@@ -53,6 +57,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> signOut() async {
     emit(const AuthState(isLoading: true));
     try {
+      await _fcmService?.removeCurrentDeviceToken();
       await _authService.signOut();
       await _secureStorage?.clearSessionCache();
       await _telemetry?.setUser(null);
@@ -80,6 +85,9 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthState(isLoading: true));
     try {
       final verified = await _authService.reloadAndCheckEmailVerified();
+      if (verified) {
+        await _fcmService?.syncTokenToFirestore();
+      }
       emit(
         AuthState(
           errorMessage: verified ? null : 'Email still not verified.',
@@ -103,6 +111,7 @@ class AuthCubit extends Cubit<AuthState> {
       if (uid != null) {
         await _telemetry?.setUser(uid);
         await _telemetry?.logEvent('login_success', {'method': method});
+        await _fcmService?.syncTokenToFirestore();
       }
       emit(const AuthState());
     } on FirebaseAuthException catch (e) {

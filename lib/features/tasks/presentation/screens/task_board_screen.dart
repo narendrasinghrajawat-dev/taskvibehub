@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_vibe_hub/core/di/injection_container.dart';
 import 'package:task_vibe_hub/features/auth/data/auth_service.dart';
+import 'package:task_vibe_hub/features/notifications/data/fcm_service.dart';
 import 'package:task_vibe_hub/features/presence/data/presence_socket_service.dart';
 import 'package:task_vibe_hub/features/tasks/domain/entities/task_entity.dart';
 import 'package:task_vibe_hub/features/tasks/presentation/cubit/task_cubit.dart';
@@ -146,6 +147,7 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
                 tooltip: 'Sign out',
                 onPressed: () async {
                   await _presence.disconnect();
+                  await sl<FcmService>().removeCurrentDeviceToken();
                   await sl<AuthService>().signOut();
                 },
               ),
