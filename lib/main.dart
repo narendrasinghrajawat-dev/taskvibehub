@@ -9,7 +9,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:task_vibe_hub/core/config/remote_config_service.dart';
 import 'package:task_vibe_hub/core/di/injection_container.dart';
+import 'package:task_vibe_hub/core/telemetry/performance_service.dart';
 import 'package:task_vibe_hub/features/auth/data/auth_service.dart';
 import 'package:task_vibe_hub/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:task_vibe_hub/features/auth/presentation/screens/login_screen.dart';
@@ -40,6 +42,8 @@ Future<void> main() async {
   };
 
   await initDependencies();
+  await sl<PerformanceService>().init();
+  await sl<RemoteConfigService>().init();
   await GetIt.instance<FcmService>().init();
   runApp(const TaskVibeHubApp());
 }
@@ -74,8 +78,6 @@ class _AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('hllllllllllllllll');
-
     final authService = sl<AuthService>();
 
     return StreamBuilder<User?>(

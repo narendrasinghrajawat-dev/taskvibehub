@@ -49,6 +49,10 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_local_notifications: ^23.2.0
   device_info_plus: ^13.3.0
+  firebase_remote_config: ^7.2.0
+  firebase_storage: ^14.2.0
+  image_picker: ^1.2.4
+  firebase_performance: ^0.12.3
 
 dev_dependencies:
   flutter_test:

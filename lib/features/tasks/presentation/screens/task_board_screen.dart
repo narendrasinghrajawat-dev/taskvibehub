@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:task_vibe_hub/core/config/remote_config_banners.dart';
+import 'package:task_vibe_hub/core/config/remote_config_service.dart';
 import 'package:task_vibe_hub/core/di/injection_container.dart';
+import 'package:task_vibe_hub/core/telemetry/performance_service.dart';
 import 'package:task_vibe_hub/features/auth/data/auth_service.dart';
 import 'package:task_vibe_hub/features/notifications/data/fcm_service.dart';
 import 'package:task_vibe_hub/features/presence/data/presence_socket_service.dart';
@@ -21,6 +25,9 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
   final _presence = PresenceSocketService();
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
+  final remoteConfig = GetIt.I<RemoteConfigService>();
+  final _performance =
+  sl.isRegistered<PerformanceService>() ? sl<PerformanceService>() : null;
 
   @override
   void initState() {
@@ -39,6 +46,8 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
   void _showAddTaskDialog(BuildContext context) {
     _titleController.clear();
     _descController.clear();
+    final taskCubit = context.read<TaskCubit>();
+    final messenger = ScaffoldMessenger.of(context);
 
     showDialog<void>(
       context: context,
@@ -64,13 +73,36 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
             child: const Text('Cancel'),
           ),
           ElevatedButton(
-            onPressed: () {
-              context.read<TaskCubit>().addTask(
-                userId: widget.userId,
-                title: _titleController.text,
-                description: _descController.text,
-              );
+            onPressed: () async {
+              final title = _titleController.text.trim();
+              final description = _descController.text.trim();
+              if (title.isEmpty) return;
+
               Navigator.pop(dialogContext);
+
+              Future<void> runAddTask() async {
+                await taskCubit.addTask(
+                  userId: widget.userId,
+                  title: title,
+                  description: description,
+                );
+              }
+
+              try {
+                if (_performance != null) {
+                  await _performance.traceAction(
+                    name: 'create_task_flow',
+                    attributes: const {'source': 'task_board_ui'},
+                    action: runAddTask,
+                  );
+                } else {
+                  await runAddTask();
+                }
+              } catch (_) {
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Failed to add task')),
+                );
+              }
             },
             child: const Text('Add'),
           ),
@@ -154,11 +186,22 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton(
-            onPressed: () => _showAddTaskDialog(context),
+            onPressed: remoteConfig.maintenanceMode
+                ? () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('App is under maintenance right now.'),
+                ),
+              );
+            }
+                : () {
+              _showAddTaskDialog(context);
+            },
             child: const Icon(Icons.add),
           ),
           body: Column(
             children: [
+              RemoteConfigBanners(remoteConfig: remoteConfig),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -190,8 +233,9 @@ class _TaskBoardScreenState extends State<TaskBoardScreen> {
                   TaskLoadStatus.error => Center(
                     child: Text(state.errorMessage ?? 'Error loading tasks'),
                   ),
-                  TaskLoadStatus.loaded when tasks.isEmpty =>
-                  const Center(child: Text('No tasks yet. Tap + to add one.')),
+                  TaskLoadStatus.loaded when tasks.isEmpty => const Center(
+                    child: Text('No tasks yet. Tap + to add one.'),
+                  ),
                   TaskLoadStatus.loaded => ListView.builder(
                     itemCount: tasks.length,
                     itemBuilder: (context, index) {

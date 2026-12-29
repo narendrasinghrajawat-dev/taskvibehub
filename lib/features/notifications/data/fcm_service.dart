@@ -62,9 +62,11 @@ class FcmService {
 
   Future<void> syncTokenToFirestore([String? explicitToken]) async {
     final user = _auth.currentUser;
+
     if (user == null) return;
 
     final token = explicitToken ?? await _messaging.getToken();
+
     if (token == null || token.isEmpty) return;
 
     final deviceId = await _getDeviceId();
